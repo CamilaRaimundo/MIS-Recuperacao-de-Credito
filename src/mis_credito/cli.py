@@ -17,7 +17,8 @@ from rich.table import Table
 
 from mis_credito.application.pipeline import ResultadoDoPipeline, executar
 from mis_credito.domain.carteira import ParametrosDaCarteira
-from mis_credito.infrastructure.gerador import gerar
+from mis_credito.infrastructure.gerador import gerar, gerar_permissoes
+from shared.arquivos import gravar_parquet
 from shared.registro import configurar
 from shared.resultados import gravar_resultados
 from shared.semente import Semente
@@ -62,6 +63,11 @@ def comando_executar(
 ) -> None:
     """Gera a base com as oito falhas e roda o pipeline inteiro."""
     resultado = _rodar(contratos, meses, semente, pasta, gravar=True)
+    # O cadastro de acesso nao vem da extracao, mas o modelo do Power BI le
+    # ele da mesma pasta que as outras tabelas.
+    gravar_parquet(
+        gerar_permissoes(resultado.gold["dim_operador"]), pasta / "gold" / "dim_permissao.parquet"
+    )
 
     tabela = Table(title="Camadas (dados simulados)")
     tabela.add_column("Tabela")

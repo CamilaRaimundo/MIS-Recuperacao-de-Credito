@@ -1,0 +1,7 @@
+/// Parametro com a pasta da camada gold, terminando com a barra.
+///
+/// Fica como parametro, e nao escrito em cada tabela, para o mesmo modelo
+/// abrir em qualquer maquina: muda-se um valor so em Gerenciar parametros.
+expression CaminhoGold = "C:\dados\portfolio-dados\p1-mis-recuperacao-credito\data\gold\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+
+	annotation PBI_ResultType = Text
