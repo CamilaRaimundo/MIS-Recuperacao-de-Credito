@@ -120,6 +120,23 @@ def _meses(mes_inicial: str, quantidade: int) -> list[str]:
     return saida
 
 
+def _email_unico(email: str, usados: set[str]) -> str:
+    """Acrescenta numero ao usuario quando o e-mail ja existe.
+
+    Nome e ultimo sobrenome colidem com facilidade: Maria Eduarda Sampaio e
+    Maria Clara Sampaio viram as duas maria.sampaio. Como o e-mail e a chave
+    do RLS, a colisao faria uma supervisora enxergar a equipe da outra. E o
+    mesmo motivo pelo qual empresa real numera o segundo usuario homonimo.
+    """
+    usuario, dominio = email.split("@", 1)
+    candidato, sufixo = email, 2
+    while candidato in usados:
+        candidato = f"{usuario}{sufixo}@{dominio}"
+        sufixo += 1
+    usados.add(candidato)
+    return candidato
+
+
 def gerar_operadores(semente: Semente) -> pd.DataFrame:
     """Monta a estrutura de equipes, com supervisor e e-mail para o RLS.
 
@@ -134,11 +151,14 @@ def gerar_operadores(semente: Semente) -> pd.DataFrame:
 
     linhas = []
     numero = 0
+    emails_usados: set[str] = set()
     for site in SITES:
         for equipe_no_site in range(1, EQUIPES_POR_SITE + 1):
             nome_da_equipe = f"{site} - Equipe {equipe_no_site}"
             nome_do_supervisor = pessoas.nome()
-            email_do_supervisor = pessoas.email_corporativo(nome_do_supervisor)
+            email_do_supervisor = _email_unico(
+                pessoas.email_corporativo(nome_do_supervisor), emails_usados
+            )
 
             for _ in range(OPERADORES_POR_EQUIPE):
                 numero += 1
@@ -706,3 +726,43 @@ def horas_logadas(
 
 def listar_canais() -> Sequence[str]:
     return CANAIS
+
+
+def gerar_permissoes(operadores: pd.DataFrame) -> pd.DataFrame:
+    """Cadastro de acesso de exemplo para o RLS: um supervisor por equipe,
+    um gerente por site e uma conta de diretoria.
+
+    Os e-mails sao os dos supervisores ficticios, mais dois enderecos no
+    dominio reservado `.test`, que nao entrega mensagem para ninguem.
+    """
+    supervisores = (
+        operadores[["email_supervisor", "equipe"]]
+        .drop_duplicates()
+        .rename(columns={"email_supervisor": "email"})
+        .assign(nivel_de_acesso="supervisor", site=None)
+    )
+    gerentes = pd.DataFrame(
+        {
+            "email": [
+                f"gerente.{site.lower().replace(' ', '')}@exemplo.test"
+                for site in sorted(operadores["site"].unique())
+            ],
+            "nivel_de_acesso": "gerente",
+            "equipe": None,
+            "site": sorted(operadores["site"].unique()),
+        }
+    )
+    diretoria = pd.DataFrame(
+        [
+            {
+                "email": "diretoria@exemplo.test",
+                "nivel_de_acesso": "diretoria",
+                "equipe": None,
+                "site": None,
+            }
+        ]
+    )
+    colunas = ["email", "nivel_de_acesso", "equipe", "site"]
+    return pd.concat(
+        [supervisores[colunas], gerentes[colunas], diretoria[colunas]], ignore_index=True
+    )
