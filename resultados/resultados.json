@@ -1,0 +1,107 @@
+{
+  "aging": [
+    {
+      "contratos": 952,
+      "faixa_de_atraso": "1-30",
+      "participacao": 0.11982308745060678,
+      "saldo": 8155119.16
+    },
+    {
+      "contratos": 1237,
+      "faixa_de_atraso": "31-60",
+      "participacao": 0.15990351027403546,
+      "saldo": 10882979.3
+    },
+    {
+      "contratos": 1461,
+      "faixa_de_atraso": "61-90",
+      "participacao": 0.18379633793065314,
+      "saldo": 12509117.14
+    },
+    {
+      "contratos": 4350,
+      "faixa_de_atraso": "90+",
+      "participacao": 0.5364770643447045,
+      "saldo": 36512449.14
+    }
+  ],
+  "canal": [
+    {
+      "acionamentos": 87626,
+      "acordos": 1799,
+      "canal": "voz",
+      "contatos": 22537,
+      "conversao": 0.15282025144410466,
+      "cpc": 11772,
+      "cpc_sobre_acionamentos": 0.1343436879464999,
+      "taxa_de_contato": 0.2571953529774268
+    },
+    {
+      "acionamentos": 46008,
+      "acordos": 2027,
+      "canal": "WhatsApp",
+      "contatos": 17468,
+      "conversao": 0.13113799573008994,
+      "cpc": 15457,
+      "cpc_sobre_acionamentos": 0.33596331072856894,
+      "taxa_de_contato": 0.3796731003303773
+    },
+    {
+      "acionamentos": 26756,
+      "acordos": 118,
+      "canal": "SMS",
+      "contatos": 1471,
+      "conversao": 0.08489208633093526,
+      "cpc": 1390,
+      "cpc_sobre_acionamentos": 0.05195096426969652,
+      "taxa_de_contato": 0.0549783226192256
+    },
+    {
+      "acionamentos": 19014,
+      "acordos": 597,
+      "canal": "digital",
+      "contatos": 2969,
+      "conversao": 0.20844972067039105,
+      "cpc": 2864,
+      "cpc_sobre_acionamentos": 0.150625854633428,
+      "taxa_de_contato": 0.15614810139896917
+    },
+    {
+      "acionamentos": 11437,
+      "acordos": 71,
+      "canal": "e-mail",
+      "contatos": 944,
+      "conversao": 0.08294392523364486,
+      "cpc": 856,
+      "cpc_sobre_acionamentos": 0.07484480195855557,
+      "taxa_de_contato": 0.08253912739354725
+    }
+  ],
+  "conversao_em_acordo": 0.14190296545966172,
+  "dados": "simulados",
+  "funil_total": {
+    "acionamentos": 190841,
+    "acordos": 4589,
+    "contatos": 45389,
+    "cpc": 32339,
+    "promessas": 7347
+  },
+  "linhas_bronze": 225519,
+  "linhas_rejeitadas": 2150,
+  "motivos_de_rejeicao": {
+    "data_hora": 869,
+    "duracao_segundos": 575,
+    "id_acordo": 21,
+    "resultado": 573,
+    "valor_pago": 112
+  },
+  "parametros": {
+    "contratos": 8000,
+    "meses": 12,
+    "semente": 20261016
+  },
+  "projeto": "p1-mis-recuperacao-credito",
+  "recuperacao_90_dias_safras_maduras": 0.1801968145626344,
+  "safras_maduras": 9,
+  "taxa_de_contato": 0.23783673319674492
+}
