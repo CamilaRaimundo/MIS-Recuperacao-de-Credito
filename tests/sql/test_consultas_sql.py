@@ -37,9 +37,24 @@ def permissoes(gold) -> pd.DataFrame:
     primeira = operadores.iloc[0]
     return pd.DataFrame(
         [
-            {"email": "diretoria@exemplo.test", "nivel_de_acesso": "diretoria", "equipe": None, "site": None},
-            {"email": "gerente@exemplo.test", "nivel_de_acesso": "gerente", "equipe": None, "site": primeira["site"]},
-            {"email": primeira["email_supervisor"], "nivel_de_acesso": "supervisor", "equipe": primeira["equipe"], "site": None},
+            {
+                "email": "diretoria@exemplo.test",
+                "nivel_de_acesso": "diretoria",
+                "equipe": None,
+                "site": None,
+            },
+            {
+                "email": "gerente@exemplo.test",
+                "nivel_de_acesso": "gerente",
+                "equipe": None,
+                "site": primeira["site"],
+            },
+            {
+                "email": primeira["email_supervisor"],
+                "nivel_de_acesso": "supervisor",
+                "equipe": primeira["equipe"],
+                "site": None,
+            },
         ]
     )
 
