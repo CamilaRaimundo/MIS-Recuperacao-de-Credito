@@ -383,7 +383,7 @@ def processar_gold(
     # e a inteligencia de tempo do DAX devolve vazio sem avisar.
     acionamentos_gold = acionamentos.copy()
     acionamentos_gold.insert(
-        acionamentos_gold.columns.get_loc("data_hora") + 1,
+        list(acionamentos_gold.columns).index("data_hora") + 1,
         "data",
         pd.to_datetime(acionamentos_gold["data_hora"]).dt.normalize(),
     )

@@ -13,6 +13,7 @@ import pandas as pd
 import pytest
 
 from mis_credito.application.pipeline import (
+    ResultadoDoPipeline,
     conferir_sem_perda_entre_camadas,
     executar,
     gravar_bronze,
