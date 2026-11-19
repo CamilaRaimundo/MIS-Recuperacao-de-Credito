@@ -1,0 +1,67 @@
+/// Tabela da camada gold. Gerada por scripts/gerar_tmdl.py a
+/// partir do esquema real, para o modelo nao divergir do dado.
+table fato_pagamento
+
+	column id_pagamento
+		dataType: string
+		summarizeBy: none
+		sourceColumn: id_pagamento
+
+		annotation SummarizationSetBy = User
+
+	column id_acordo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: id_acordo
+
+		annotation SummarizationSetBy = User
+
+	column id_contrato
+		dataType: string
+		summarizeBy: none
+		sourceColumn: id_contrato
+
+		annotation SummarizationSetBy = User
+
+	column numero_da_parcela
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: numero_da_parcela
+
+		annotation SummarizationSetBy = User
+
+	column data_pagamento
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		summarizeBy: none
+		sourceColumn: data_pagamento
+
+		annotation SummarizationSetBy = User
+
+	column competencia
+		dataType: string
+		summarizeBy: none
+		sourceColumn: competencia
+		/// Mes de referencia no formato AAAA-MM.
+
+		annotation SummarizationSetBy = User
+
+	column valor_pago
+		dataType: double
+		formatString: \R$ #,0.00
+		summarizeBy: none
+		sourceColumn: valor_pago
+		/// Valor efetivamente recebido na parcela.
+
+		annotation SummarizationSetBy = User
+
+	partition fato_pagamento = m
+		mode: import
+		source =
+				let
+					Fonte = Parquet.Document(File.Contents(CaminhoGold & "fato_pagamento.parquet"))
+				in
+					Fonte
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,77 @@
+/// Tabela da camada gold. Gerada por scripts/gerar_tmdl.py a
+/// partir do esquema real, para o modelo nao divergir do dado.
+table dim_contrato
+
+	column id_contrato
+		dataType: string
+		summarizeBy: none
+		sourceColumn: id_contrato
+
+		annotation SummarizationSetBy = User
+
+	column documento_devedor
+		isHidden
+		dataType: string
+		summarizeBy: none
+		sourceColumn: documento_devedor
+		/// Documento FICTICIO, com digito verificador invalido de proposito.
+
+		annotation SummarizationSetBy = User
+
+	column credor
+		dataType: string
+		summarizeBy: none
+		sourceColumn: credor
+
+		annotation SummarizationSetBy = User
+
+	column cnpj_credor
+		isHidden
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cnpj_credor
+
+		annotation SummarizationSetBy = User
+
+	column produto
+		dataType: string
+		summarizeBy: none
+		sourceColumn: produto
+
+		annotation SummarizationSetBy = User
+
+	column faixa_de_atraso
+		dataType: string
+		summarizeBy: none
+		sourceColumn: faixa_de_atraso
+		/// Aging do contrato: 1-30, 31-60, 61-90 ou 90+.
+
+		annotation SummarizationSetBy = User
+
+	column dias_de_atraso
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: dias_de_atraso
+		/// Dias desde o vencimento.
+
+		annotation SummarizationSetBy = User
+
+	column saldo
+		dataType: double
+		formatString: \R$ #,0.00
+		summarizeBy: none
+		sourceColumn: saldo
+		/// Saldo devedor do contrato na carteira.
+
+		annotation SummarizationSetBy = User
+
+	partition dim_contrato = m
+		mode: import
+		source =
+				let
+					Fonte = Parquet.Document(File.Contents(CaminhoGold & "dim_contrato.parquet"))
+				in
+					Fonte
+
+	annotation PBI_ResultType = Table

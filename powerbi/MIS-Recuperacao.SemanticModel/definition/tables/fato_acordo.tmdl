@@ -1,0 +1,119 @@
+/// Tabela da camada gold. Gerada por scripts/gerar_tmdl.py a
+/// partir do esquema real, para o modelo nao divergir do dado.
+table fato_acordo
+
+	column id_acordo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: id_acordo
+
+		annotation SummarizationSetBy = User
+
+	column id_contrato
+		dataType: string
+		summarizeBy: none
+		sourceColumn: id_contrato
+
+		annotation SummarizationSetBy = User
+
+	column id_acionamento
+		dataType: string
+		summarizeBy: none
+		sourceColumn: id_acionamento
+		/// Chave da tentativa de contato.
+
+		annotation SummarizationSetBy = User
+
+	column id_operador
+		dataType: string
+		summarizeBy: none
+		sourceColumn: id_operador
+		/// Vazio nos canais automaticos, que nao tem operador.
+
+		annotation SummarizationSetBy = User
+
+	column canal
+		dataType: string
+		summarizeBy: none
+		sourceColumn: canal
+		/// Voz, WhatsApp, SMS, e-mail ou digital.
+
+		annotation SummarizationSetBy = User
+
+	column data_acordo
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		summarizeBy: none
+		sourceColumn: data_acordo
+
+		annotation SummarizationSetBy = User
+
+	column competencia
+		dataType: string
+		summarizeBy: none
+		sourceColumn: competencia
+		/// Mes de referencia no formato AAAA-MM.
+
+		annotation SummarizationSetBy = User
+
+	column faixa_de_atraso
+		dataType: string
+		summarizeBy: none
+		sourceColumn: faixa_de_atraso
+		/// Aging do contrato: 1-30, 31-60, 61-90 ou 90+.
+
+		annotation SummarizationSetBy = User
+
+	column valor_original
+		dataType: double
+		formatString: \R$ #,0.00
+		summarizeBy: none
+		sourceColumn: valor_original
+		/// Saldo devedor antes do desconto.
+
+		annotation SummarizationSetBy = User
+
+	column desconto
+		dataType: double
+		formatString: \R$ #,0.00
+		summarizeBy: none
+		sourceColumn: desconto
+		/// Abatimento concedido na negociacao.
+
+		annotation SummarizationSetBy = User
+
+	column valor_acordado
+		dataType: double
+		formatString: \R$ #,0.00
+		summarizeBy: none
+		sourceColumn: valor_acordado
+		/// O que o devedor se comprometeu a pagar.
+
+		annotation SummarizationSetBy = User
+
+	column parcelas
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: parcelas
+		/// Numero de parcelas do acordo.
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+		/// Pago, em dia ou quebrado.
+
+		annotation SummarizationSetBy = User
+
+	partition fato_acordo = m
+		mode: import
+		source =
+				let
+					Fonte = Parquet.Document(File.Contents(CaminhoGold & "fato_acordo.parquet"))
+				in
+					Fonte
+
+	annotation PBI_ResultType = Table

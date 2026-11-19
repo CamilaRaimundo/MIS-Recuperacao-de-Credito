@@ -1,0 +1,43 @@
+/// Tabela da camada gold. Gerada por scripts/gerar_tmdl.py a
+/// partir do esquema real, para o modelo nao divergir do dado.
+table dim_permissao
+
+	column email
+		dataType: string
+		summarizeBy: none
+		sourceColumn: email
+
+		annotation SummarizationSetBy = User
+
+	column nivel_de_acesso
+		dataType: string
+		summarizeBy: none
+		sourceColumn: nivel_de_acesso
+
+		annotation SummarizationSetBy = User
+
+	column equipe
+		dataType: string
+		summarizeBy: none
+		sourceColumn: equipe
+		/// Equipe do operador. Unidade de filtro do RLS de supervisor.
+
+		annotation SummarizationSetBy = User
+
+	column site
+		dataType: string
+		summarizeBy: none
+		sourceColumn: site
+		/// Unidade da operacao. Unidade de filtro do RLS de gerente.
+
+		annotation SummarizationSetBy = User
+
+	partition dim_permissao = m
+		mode: import
+		source =
+				let
+					Fonte = Parquet.Document(File.Contents(CaminhoGold & "dim_permissao.parquet"))
+				in
+					Fonte
+
+	annotation PBI_ResultType = Table

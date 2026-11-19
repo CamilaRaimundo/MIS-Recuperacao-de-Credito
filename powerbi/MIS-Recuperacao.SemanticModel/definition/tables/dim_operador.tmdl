@@ -1,0 +1,67 @@
+/// Tabela da camada gold. Gerada por scripts/gerar_tmdl.py a
+/// partir do esquema real, para o modelo nao divergir do dado.
+table dim_operador
+
+	column id_operador
+		dataType: string
+		summarizeBy: none
+		sourceColumn: id_operador
+		/// Vazio nos canais automaticos, que nao tem operador.
+
+		annotation SummarizationSetBy = User
+
+	column nome_operador
+		dataType: string
+		summarizeBy: none
+		sourceColumn: nome_operador
+
+		annotation SummarizationSetBy = User
+
+	column equipe
+		dataType: string
+		summarizeBy: none
+		sourceColumn: equipe
+		/// Equipe do operador. Unidade de filtro do RLS de supervisor.
+
+		annotation SummarizationSetBy = User
+
+	column supervisor
+		dataType: string
+		summarizeBy: none
+		sourceColumn: supervisor
+
+		annotation SummarizationSetBy = User
+
+	column email_supervisor
+		dataType: string
+		summarizeBy: none
+		sourceColumn: email_supervisor
+		/// Chave do RLS dinamico: comparada com USERPRINCIPALNAME().
+
+		annotation SummarizationSetBy = User
+
+	column site
+		dataType: string
+		summarizeBy: none
+		sourceColumn: site
+		/// Unidade da operacao. Unidade de filtro do RLS de gerente.
+
+		annotation SummarizationSetBy = User
+
+	column data_admissao
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		summarizeBy: none
+		sourceColumn: data_admissao
+
+		annotation SummarizationSetBy = User
+
+	partition dim_operador = m
+		mode: import
+		source =
+				let
+					Fonte = Parquet.Document(File.Contents(CaminhoGold & "dim_operador.parquet"))
+				in
+					Fonte
+
+	annotation PBI_ResultType = Table
