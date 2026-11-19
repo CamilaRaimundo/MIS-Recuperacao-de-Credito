@@ -1,0 +1,66 @@
+/// Relacionamentos do modelo estrela.
+///
+/// Todos de um para muitos, com a dimensao do lado "um" e a fato do lado
+/// "muitos", e todos com filtro em direcao unica.
+///
+/// Direcao unica e a escolha certa aqui, e vale explicar porque e pergunta
+/// de entrevista. Filtro bidirecional parece conveniente, mas:
+///
+/// * cria caminho ambiguo quando ha mais de uma fato, e o Power BI resolve
+///   isso de um jeito que nem sempre e o esperado;
+/// * deixa o modelo mais lento, porque toda filtragem passa a propagar nos
+///   dois sentidos;
+/// * quebra o RLS: com filtro bidirecional, uma fato pode trazer de volta
+///   linhas da dimensao que o filtro de seguranca tinha escondido.
+///
+/// O ultimo motivo sozinho ja basta neste projeto.
+
+relationship acionamento_para_calendario
+	fromColumn: fato_acionamento.data
+	toColumn: dim_calendario.data
+
+relationship acionamento_para_contrato
+	fromColumn: fato_acionamento.id_contrato
+	toColumn: dim_contrato.id_contrato
+
+relationship acionamento_para_operador
+	fromColumn: fato_acionamento.id_operador
+	toColumn: dim_operador.id_operador
+
+relationship acordo_para_calendario
+	fromColumn: fato_acordo.data_acordo
+	toColumn: dim_calendario.data
+	/// Inativo de proposito. Um modelo nao aceita dois relacionamentos
+	/// ativos entre as mesmas tabelas, e o ativo e o do acionamento.
+	///
+	/// Para analisar acordo pela data dele, use USERELATIONSHIP dentro de
+	/// CALCULATE. E assim que se trata o caso de varias datas na mesma fato,
+	/// que aqui aparece porque acordo tem data propria.
+	isActive: false
+
+relationship acordo_para_contrato
+	fromColumn: fato_acordo.id_contrato
+	toColumn: dim_contrato.id_contrato
+
+relationship acordo_para_operador
+	fromColumn: fato_acordo.id_operador
+	toColumn: dim_operador.id_operador
+
+relationship pagamento_para_acordo
+	fromColumn: fato_pagamento.id_acordo
+	toColumn: fato_acordo.id_acordo
+	/// Fato para fato. Nao e o ideal num estrela puro, e existe por um
+	/// motivo concreto: a recuperacao por safra precisa saber a data do
+	/// acordo de cada pagamento, e sem este relacionamento isso exigiria
+	/// desnormalizar a data do acordo dentro da fato de pagamento.
+	///
+	/// A alternativa de desnormalizar tambem e defensavel, e e o que se faz
+	/// quando o volume cresce. Fica registrada em LIMITACOES.
+
+relationship pagamento_para_calendario
+	fromColumn: fato_pagamento.data_pagamento
+	toColumn: dim_calendario.data
+
+relationship pagamento_para_contrato
+	fromColumn: fato_pagamento.id_contrato
+	toColumn: dim_contrato.id_contrato
