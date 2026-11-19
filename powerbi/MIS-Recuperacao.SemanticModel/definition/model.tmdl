@@ -1,0 +1,21 @@
+/// Modelo semantico do MIS de Recuperacao de Credito.
+///
+/// Dados simulados. Nenhuma empresa real esta representada aqui.
+
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: pt-BR
+
+	/// discourageImplicitMeasures acima nao e detalhe de estilo.
+	///
+	/// Sem ele, arrastar uma coluna numerica para um visual cria uma soma
+	/// implicita, e o painel passa a ter numero que nao esta documentado em
+	/// lugar nenhum. Com ele ligado, todo numero do relatorio vem de uma
+	/// medida nomeada, que tem descricao e aparece no dicionario de
+	/// metricas.
+	///
+	/// Tambem e requisito para usar calculation group.
+
+	annotation PBI_QueryOrder = ["dim_calendario","dim_contrato","dim_operador","dim_permissao","fato_acionamento","fato_acordo","fato_pagamento","Medidas","Comparacao"]
