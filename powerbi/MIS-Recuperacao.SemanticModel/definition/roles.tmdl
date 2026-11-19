@@ -1,0 +1,59 @@
+/// Seguranca em nivel de linha, no modelo dinamico.
+///
+/// ## Fixo contra dinamico
+///
+/// No RLS fixo cria-se um papel por equipe e atribui-se pessoa a papel na
+/// mao. Com nove equipes sao nove papeis, e toda mudanca de supervisor vira
+/// ticket para quem administra o workspace.
+///
+/// No dinamico ha um papel so, com um filtro que compara
+/// USERPRINCIPALNAME() com a tabela de permissoes. Mudanca de supervisor
+/// vira UPDATE numa linha, e o acesso muda na proxima atualizacao.
+///
+/// ## O caso que mais se esquece
+///
+/// E-mail que nao esta na tabela de permissoes nao ve NADA. Um filtro que
+/// devolve tudo quando o e-mail nao esta cadastrado e pior que nao ter RLS,
+/// porque da a impressao de que ha protecao.
+///
+/// A expressao abaixo trata isso: sem linha correspondente em
+/// dim_permissao, o EXISTS nao casa e nenhuma linha passa.
+
+role Operacao
+	modelPermission: read
+
+	tablePermission dim_operador =
+			VAR UsuarioAtual = USERPRINCIPALNAME()
+			VAR Permissoes =
+			    FILTER(
+			        ALL(dim_permissao),
+			        dim_permissao[email] = UsuarioAtual
+			    )
+			VAR EhDiretoria =
+			    NOT ISEMPTY(
+			        FILTER(Permissoes, dim_permissao[nivel_de_acesso] = "diretoria")
+			    )
+			VAR SitesPermitidos =
+			    SELECTCOLUMNS(
+			        FILTER(Permissoes, dim_permissao[nivel_de_acesso] = "gerente"),
+			        "site", dim_permissao[site]
+			    )
+			VAR EquipesPermitidas =
+			    SELECTCOLUMNS(
+			        FILTER(Permissoes, dim_permissao[nivel_de_acesso] = "supervisor"),
+			        "equipe", dim_permissao[equipe]
+			    )
+			RETURN
+			    EhDiretoria
+			    || dim_operador[site] IN SitesPermitidos
+			    || dim_operador[equipe] IN EquipesPermitidas
+
+	/// As fatos herdam o filtro pelo relacionamento com dim_operador, entao
+	/// nao precisam de expressao propria. E por isso que a direcao do filtro
+	/// precisa ser unica: com bidirecional, a fato traria de volta linhas da
+	/// dimensao que o filtro escondeu.
+
+role Diretoria
+	modelPermission: read
+	/// Papel sem filtro, para quem precisa ver a operacao inteira sem
+	/// depender de cadastro. Usado pela propria area de BI.
