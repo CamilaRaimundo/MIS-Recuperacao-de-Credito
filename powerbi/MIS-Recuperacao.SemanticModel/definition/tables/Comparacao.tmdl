@@ -1,0 +1,127 @@
+/// Grupo de calculo de inteligencia de tempo.
+///
+/// ## Por que isso existe
+///
+/// Sem grupo de calculo, comparar oito medidas com o mesmo periodo do ano
+/// anterior exigiria oito medidas novas: "Valor recuperado AA", "Acordos
+/// AA", "CPC AA" e assim por diante. Com quatro comparacoes, seriam trinta e
+/// duas medidas a manter.
+///
+/// O grupo de calculo faz isso com itens que valem para QUALQUER medida do
+/// modelo. E o recurso que mais economiza manutencao num modelo de Power BI,
+/// e aparece em vaga pleno como DAX avancado.
+///
+/// ## Como se usa no relatorio
+///
+/// Arrasta-se o campo Comparacao para o eixo de um visual e a medida para o
+/// valor. O visual passa a mostrar a medida em todas as versoes.
+///
+/// ## Por que o grupo e uma TABELA e nao um objeto solto
+///
+/// No modelo tabular o grupo de calculo e uma propriedade da tabela, nao um
+/// objeto de primeiro nivel, e a tabela precisa de duas colunas para
+/// funcionar: uma de texto ligada a `Name`, que e o campo que aparece no
+/// painel, e uma inteira ligada a `Ordinal`, que define a ordem dos itens.
+/// Sem a coluna de texto o grupo existe no modelo mas nao pode ser
+/// arrastado para visual nenhum.
+///
+/// Sem a coluna de ordem os itens saem em ordem alfabetica, que aqui seria
+/// "Acumulado no ano, Acumulado no mes, Ano anterior, Atual, ...". A ordem
+/// que o gestor espera e cronologica, e e o `ordinal` de cada item que
+/// entrega isso.
+///
+/// Referencia: Microsoft Learn, "Calculation groups in Analysis Services
+/// tabular models", secao "To create a calculation group by using Power BI
+/// TMDL view", consultada em 22/10/2026.
+
+table Comparacao
+
+	calculationGroup
+		precedence: 10
+
+		/// O valor sem nenhuma alteracao de contexto.
+		calculationItem Atual = SELECTEDMEASURE()
+			ordinal: 0
+
+		calculationItem 'Acumulado no mes' =
+				CALCULATE(
+				    SELECTEDMEASURE(),
+				    DATESMTD(dim_calendario[data])
+				)
+			ordinal: 1
+
+		calculationItem 'Acumulado no ano' =
+				CALCULATE(
+				    SELECTEDMEASURE(),
+				    DATESYTD(dim_calendario[data])
+				)
+			ordinal: 2
+
+		calculationItem 'Mes anterior' =
+				CALCULATE(
+				    SELECTEDMEASURE(),
+				    DATEADD(dim_calendario[data], -1, MONTH)
+				)
+			ordinal: 3
+
+		calculationItem 'Ano anterior' =
+				CALCULATE(
+				    SELECTEDMEASURE(),
+				    SAMEPERIODLASTYEAR(dim_calendario[data])
+				)
+			ordinal: 4
+
+		/// O formato precisa ser sobrescrito aqui: a medida original pode
+		/// estar em reais, e a variacao e percentual. Sem isto o visual
+		/// mostraria "R$ 0,12" no lugar de "+12,0%".
+		calculationItem 'Variacao sobre o mes anterior' =
+				VAR Atual = SELECTEDMEASURE()
+				VAR Anterior =
+				    CALCULATE(
+				        SELECTEDMEASURE(),
+				        DATEADD(dim_calendario[data], -1, MONTH)
+				    )
+				RETURN
+				    DIVIDE(Atual - Anterior, Anterior)
+			ordinal: 5
+
+			formatStringDefinition = "+0.0%;-0.0%;0.0%"
+
+		calculationItem 'Variacao sobre o ano anterior' =
+				VAR Atual = SELECTEDMEASURE()
+				VAR Anterior =
+				    CALCULATE(
+				        SELECTEDMEASURE(),
+				        SAMEPERIODLASTYEAR(dim_calendario[data])
+				    )
+				RETURN
+				    DIVIDE(Atual - Anterior, Anterior)
+			ordinal: 6
+
+			formatStringDefinition = "+0.0%;-0.0%;0.0%"
+
+	/// O campo que vai para o eixo do visual. A ligacao com `Name` e o que
+	/// faz a coluna listar os itens do grupo.
+	column Comparacao
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Coluna tecnica de ordenacao. Oculta porque nao diz nada para quem le
+	/// o relatorio: ela existe so para a coluna acima saber ordenar.
+	column Ordem
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Comparacao = calculationGroup
+		mode: import
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,106 @@
+/// Dimensao de tempo. Precisa estar marcada como tabela de datas para a
+/// inteligencia de tempo funcionar.
+table dim_calendario
+
+	column data
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isKey
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation SummarizationSetBy = Automatic
+
+	column ano
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ano
+
+		annotation SummarizationSetBy = User
+
+	column mes
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = User
+
+	column ano_mes
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ano_mes
+		/// Formato AAAA-MM, que ordena certo como texto e dispensa coluna
+		/// de ordenacao separada.
+
+		annotation SummarizationSetBy = User
+
+	column trimestre
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: trimestre
+
+		annotation SummarizationSetBy = User
+
+	column nome_do_mes
+		dataType: string
+		summarizeBy: none
+		sourceColumn: nome_do_mes
+		sortByColumn: mes
+
+		annotation SummarizationSetBy = User
+
+	column nome_do_dia
+		dataType: string
+		summarizeBy: none
+		sourceColumn: nome_do_dia
+		sortByColumn: dia_da_semana
+
+		annotation SummarizationSetBy = User
+
+	column dia_da_semana
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dia_da_semana
+
+		annotation SummarizationSetBy = User
+
+	column dia_util
+		dataType: boolean
+		formatString: """VERDADEIRO"";""VERDADEIRO"";""FALSO"""
+		summarizeBy: none
+		sourceColumn: dia_util
+
+		annotation SummarizationSetBy = User
+
+	column feriado
+		dataType: boolean
+		formatString: """VERDADEIRO"";""VERDADEIRO"";""FALSO"""
+		summarizeBy: none
+		sourceColumn: feriado
+
+		annotation SummarizationSetBy = User
+
+	column dia_util_do_mes
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dia_util_do_mes
+		/// Numero do dia util dentro do mes. A area de cobranca fala assim:
+		/// "a concentracao de pagamento acontece do quinto dia util em diante".
+
+		annotation SummarizationSetBy = User
+
+	partition dim_calendario = m
+		mode: import
+		source =
+				let
+					Fonte = Parquet.Document(File.Contents(CaminhoGold & "dim_calendario.parquet")),
+					Tipada = Table.TransformColumnTypes(Fonte, {{"data", type date}})
+				in
+					Tipada
+
+	annotation PBI_ResultType = Table

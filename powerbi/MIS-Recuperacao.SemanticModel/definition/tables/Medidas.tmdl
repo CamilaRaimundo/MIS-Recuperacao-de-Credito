@@ -1,0 +1,300 @@
+/// Tabela sem dado, so para guardar as medidas.
+///
+/// Deixar medida solta na tabela de fato espalha elas pelo painel inteiro e
+/// dificulta achar. Uma tabela dedicada, com as medidas organizadas em
+/// pastas, e o padrao que equipe de BI usa quando o modelo passa de uma
+/// duzia de medidas.
+table Medidas
+
+	column Marcador
+		isHidden
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Marcador
+
+		annotation SummarizationSetBy = Automatic
+
+	//
+	// ─── FUNIL ───────────────────────────────────────────────────────────
+	//
+
+	measure 'Acionamentos' = COUNTROWS(fato_acionamento)
+		formatString: #,0
+		displayFolder: 01 Funil
+		/// Total de tentativas de contato no periodo.
+
+	measure 'Contatos' = ```
+			CALCULATE(
+			    COUNTROWS(fato_acionamento),
+			    fato_acionamento[resultado] <> "sem contato"
+			)
+			```
+		formatString: #,0
+		displayFolder: 01 Funil
+		/// Acionamentos em que alguem atendeu, nem que fosse outra pessoa.
+
+	measure 'CPC' = ```
+			CALCULATE(
+			    COUNTROWS(fato_acionamento),
+			    fato_acionamento[resultado] IN { "CPC", "promessa" }
+			)
+			```
+		formatString: #,0
+		displayFolder: 01 Funil
+		/// Contato com a pessoa certa: falou com quem pode negociar.
+		/// Contato com terceiro nao entra.
+
+	measure 'Promessas' = ```
+			CALCULATE(
+			    COUNTROWS(fato_acionamento),
+			    fato_acionamento[resultado] = "promessa"
+			)
+			```
+		formatString: #,0
+		displayFolder: 01 Funil
+
+	measure 'Acordos' = DISTINCTCOUNT(fato_acordo[id_acordo])
+		formatString: #,0
+		displayFolder: 01 Funil
+		/// DISTINCTCOUNT e nao COUNTROWS: depois de um relacionamento, a
+		/// mesma linha pode aparecer duas vezes e contar linha inflaria.
+
+	//
+	// ─── TAXAS DO FUNIL ──────────────────────────────────────────────────
+	//
+
+	measure 'Taxa de contato' = DIVIDE([Contatos], [Acionamentos])
+		formatString: 0.0%
+		displayFolder: 02 Taxas
+		/// Contatos sobre acionamentos. Mede a qualidade da base e do
+		/// discador: telefone errado aparece aqui antes de qualquer outro
+		/// lugar.
+
+	measure 'CPC sobre acionamentos' = DIVIDE([CPC], [Acionamentos])
+		formatString: 0.0%
+		displayFolder: 02 Taxas
+		/// A definicao que usa o total de chamadas no denominador. Existe
+		/// tambem CPC sobre contatos, que da numero bem maior, e as duas
+		/// aparecem no mercado com o mesmo nome.
+
+	measure 'CPC sobre contatos' = DIVIDE([CPC], [Contatos])
+		formatString: 0.0%
+		displayFolder: 02 Taxas
+		/// A outra definicao de CPC. Esta no painel ao lado da primeira de
+		/// proposito, para a diferenca ficar visivel.
+
+	measure 'Taxa de promessa' = DIVIDE([Promessas], [CPC])
+		formatString: 0.0%
+		displayFolder: 02 Taxas
+		/// Sobre CPC, nao sobre acionamentos: mede a eficacia da
+		/// negociacao, e so entra quem chegou a falar com o devedor.
+
+	measure 'Conversao em acordo' = DIVIDE([Acordos], [CPC])
+		formatString: 0.0%
+		displayFolder: 02 Taxas
+
+	measure 'Promessa que virou acordo' = DIVIDE([Acordos], [Promessas])
+		formatString: 0.0%
+		displayFolder: 02 Taxas
+		/// Quanto da intencao vira contrato formalizado.
+
+	//
+	// ─── DINHEIRO ────────────────────────────────────────────────────────
+	//
+
+	measure 'Valor acordado' = SUM(fato_acordo[valor_acordado])
+		formatString: \R$ #,0.00
+		displayFolder: 03 Dinheiro
+
+	measure 'Valor original' = SUM(fato_acordo[valor_original])
+		formatString: \R$ #,0.00
+		displayFolder: 03 Dinheiro
+
+	measure 'Desconto concedido' = SUM(fato_acordo[desconto])
+		formatString: \R$ #,0.00
+		displayFolder: 03 Dinheiro
+
+	measure 'Valor recuperado' = SUM(fato_pagamento[valor_pago])
+		formatString: \R$ #,0.00
+		displayFolder: 03 Dinheiro
+		/// O indicador de resultado da operacao. Os outros medem atividade;
+		/// este mede dinheiro que entrou.
+
+	measure 'Ticket medio' = DIVIDE([Valor acordado], [Acordos])
+		formatString: \R$ #,0.00
+		displayFolder: 03 Dinheiro
+
+	measure 'Desconto medio' = DIVIDE([Desconto concedido], [Valor original])
+		formatString: 0.0%
+		displayFolder: 03 Dinheiro
+		/// Razao entre a soma dos descontos e a soma dos valores originais,
+		/// e nao a media dos percentuais de desconto. A media dos
+		/// percentuais daria peso igual a um acordo de 200 reais e a um de
+		/// 50 mil, e numa carteira com muitos contratos pequenos isso
+		/// distorce a politica comercial inteira.
+
+	measure 'Saldo da carteira' = SUM(dim_contrato[saldo])
+		formatString: \R$ #,0.00
+		displayFolder: 03 Dinheiro
+
+	//
+	// ─── RECUPERACAO E QUEBRA ────────────────────────────────────────────
+	//
+
+	measure 'Recuperacao' = DIVIDE([Valor recuperado], [Valor acordado])
+		formatString: 0.0%
+		displayFolder: 04 Recuperacao
+		/// Valor pago sobre valor acordado, pela safra do acordo.
+		///
+		/// ATENCAO na leitura: safra recente sempre recupera menos, porque
+		/// teve menos tempo. Para comparar safras entre si, use
+		/// [Recuperacao em 90 dias].
+
+	measure 'Recuperacao em 90 dias' = ```
+			VAR DiasDaJanela = 90
+			VAR Resultado =
+			    CALCULATE(
+			        SUM(fato_pagamento[valor_pago]),
+			        FILTER(
+			            fato_pagamento,
+			            DATEDIFF(
+			                RELATED(fato_acordo[data_acordo]),
+			                fato_pagamento[data_pagamento],
+			                DAY
+			            ) <= DiasDaJanela
+			        )
+			    )
+			RETURN
+			    DIVIDE(Resultado, [Valor acordado])
+			```
+		formatString: 0.0%
+		displayFolder: 04 Recuperacao
+		/// Recuperacao contando so os primeiros 90 dias de vida de cada
+		/// safra.
+		///
+		/// Esta medida existe por causa de um erro de leitura real: olhando
+		/// a recuperacao acumulada, a safra de janeiro recupera 46% e a de
+		/// dezembro 0%, e parece que a operacao desabou. Fixando a janela,
+		/// o mesmo dado mostra 17% a 20% em todas as safras maduras.
+
+	measure 'Safra madura' = ```
+			VAR DataDeCorte = MAX(fato_pagamento[data_pagamento])
+			VAR DataDoAcordo = MIN(fato_acordo[data_acordo])
+			RETURN
+			    IF(DATEDIFF(DataDoAcordo, DataDeCorte, DAY) >= 90, "Sim", "Nao")
+			```
+		displayFolder: 04 Recuperacao
+		/// Safra que ainda nao completou 90 dias nao e comparavel com as
+		/// outras, e o painel marca isso em vez de deixar o numero enganar.
+
+	measure 'Acordos quebrados' = ```
+			CALCULATE(
+			    DISTINCTCOUNT(fato_acordo[id_acordo]),
+			    fato_acordo[status] = "quebrado"
+			)
+			```
+		formatString: #,0
+		displayFolder: 04 Recuperacao
+
+	measure 'Taxa de quebra' = DIVIDE([Acordos quebrados], [Acordos])
+		formatString: 0.0%
+		displayFolder: 04 Recuperacao
+		/// O denominador e o acordo FECHADO no periodo, nao o acordo que
+		/// quebrou no periodo. Misturar os dois e o erro de safra: um acordo
+		/// de marco que quebra em maio pertence a marco.
+
+	//
+	// ─── PRODUTIVIDADE ───────────────────────────────────────────────────
+	//
+
+	measure 'Operadores ativos' = ```
+			CALCULATE(
+			    DISTINCTCOUNT(fato_acionamento[id_operador]),
+			    fato_acionamento[id_operador] <> BLANK()
+			)
+			```
+		formatString: #,0
+		displayFolder: 05 Produtividade
+
+	measure 'Horas logadas' = ```
+			-- Dias distintos em que o operador acionou, vezes a jornada
+			-- media de discagem. Operador de cobranca nao fica seis horas
+			-- discando: tem pausa, treinamento e reuniao.
+			VAR JornadaMedia = 5.0
+			VAR DiasLogados =
+			    CALCULATE(
+			        DISTINCTCOUNT(fato_acionamento[data]),
+			        fato_acionamento[id_operador] <> BLANK()
+			    )
+			RETURN
+			    DiasLogados * JornadaMedia
+			```
+		formatString: #,0.0
+		displayFolder: 05 Produtividade
+
+	measure 'CPC por hora' = DIVIDE([CPC], [Horas logadas])
+		formatString: #,0.00
+		displayFolder: 05 Produtividade
+
+	measure 'Acordos por hora' = DIVIDE([Acordos], [Horas logadas])
+		formatString: #,0.000
+		displayFolder: 05 Produtividade
+
+	measure 'Valor por hora' = DIVIDE([Valor recuperado], [Horas logadas])
+		formatString: \R$ #,0.00
+		displayFolder: 05 Produtividade
+		/// Hora logada, e nao hora contratada: operador em treinamento nao
+		/// esta discando, e dividir pela jornada inteira penaliza quem teve
+		/// menos tempo de discagem sem ter culpa.
+
+	//
+	// ─── METAS E COMPARACAO ──────────────────────────────────────────────
+	//
+
+	measure 'Meta de recuperacao' = 0.20
+		formatString: 0.0%
+		displayFolder: 06 Metas
+		/// Meta fixa de 20% de recuperacao em 90 dias, coerente com o que a
+		/// base entrega. Numa operacao real ela viria de uma tabela de
+		/// metas por mes e por carteira.
+
+	measure 'Atingimento da meta' = DIVIDE([Recuperacao em 90 dias], [Meta de recuperacao])
+		formatString: 0.0%
+		displayFolder: 06 Metas
+
+	measure 'Recuperacao do mes anterior' = ```
+			CALCULATE(
+			    [Valor recuperado],
+			    DATEADD(dim_calendario[data], -1, MONTH)
+			)
+			```
+		formatString: \R$ #,0.00
+		displayFolder: 06 Metas
+
+	measure 'Variacao sobre o mes anterior' = ```
+			VAR Atual = [Valor recuperado]
+			VAR Anterior = [Recuperacao do mes anterior]
+			RETURN
+			    DIVIDE(Atual - Anterior, Anterior)
+			```
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 06 Metas
+		/// DIVIDE e nao a barra: com o primeiro mes da serie, o denominador
+		/// e vazio e a barra devolveria erro no visual.
+
+	//
+	// ─── QUALIDADE DO DADO ───────────────────────────────────────────────
+	//
+
+	measure 'Ultima atualizacao' = ```
+			"Dados de " & FORMAT(MAX(fato_acionamento[data_hora]), "dd/MM/yyyy")
+			```
+		displayFolder: 07 Qualidade
+		/// Fica visivel em toda pagina. Painel sem data de atualizacao
+		/// gera a pergunta "isso esta atualizado?" em toda reuniao.
+
+	measure 'Selo de dados simulados' = "DADOS SIMULADOS"
+		displayFolder: 07 Qualidade
+		/// Exigencia de etica do portfolio: aparece em todas as paginas.
+
+	annotation PBI_ResultType = Table
