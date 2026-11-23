@@ -89,3 +89,18 @@ def test_supervisores_homonimos_nao_dividem_o_mesmo_email():
     operadores = gerar_operadores(Semente())
     por_supervisor = operadores[["supervisor", "equipe", "email_supervisor"]].drop_duplicates()
     assert por_supervisor["email_supervisor"].is_unique
+
+
+def test_executar_grava_metricas_da_execucao(tmp_path, monkeypatch):
+    """Observabilidade do pipeline: duração, linhas e rejeitadas por motivo,
+    no formato que o textfile collector do Prometheus lê."""
+    metricas = tmp_path / "metricas"
+    monkeypatch.setenv("PIPELINE_METRICAS_DIR", str(metricas))
+    saida = runner.invoke(
+        app, ["executar", "--contratos", "300", "--meses", "2", "--pasta", str(tmp_path / "dados")]
+    )
+    assert saida.exit_code == 0, saida.output
+    texto = (metricas / "p1_executar.prom").read_text(encoding="utf-8")
+    assert 'tipo="lidas"' in texto
+    assert "pipeline_linhas_rejeitadas" in texto
+    assert (metricas / "p1_executar_sucesso.prom").exists()

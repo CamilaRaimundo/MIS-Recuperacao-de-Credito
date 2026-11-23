@@ -19,6 +19,7 @@ from mis_credito.application.pipeline import ResultadoDoPipeline, executar
 from mis_credito.domain.carteira import ParametrosDaCarteira
 from mis_credito.infrastructure.gerador import gerar, gerar_permissoes
 from shared.arquivos import gravar_parquet
+from shared.execucao import atual, medir
 from shared.registro import configurar
 from shared.resultados import gravar_resultados
 from shared.semente import Semente
@@ -55,6 +56,7 @@ def principal(
 
 
 @app.command("executar")
+@medir("p1", "executar")
 def comando_executar(
     contratos: Annotated[int, typer.Option(min=100, max=MAX_CONTRATOS)] = 8_000,
     meses: Annotated[int, typer.Option(min=1, max=MAX_MESES)] = 12,
@@ -63,6 +65,11 @@ def comando_executar(
 ) -> None:
     """Gera a base com as oito falhas e roda o pipeline inteiro."""
     resultado = _rodar(contratos, meses, semente, pasta, gravar=True)
+    medicao = atual()
+    medicao.contar("lidas", sum(len(df) for df in resultado.bronze.values()))
+    medicao.contar("gravadas", sum(len(df) for df in resultado.gold.values()))
+    for motivo, quantidade in resultado.motivos_de_rejeicao().items():
+        medicao.rejeitar(motivo, quantidade)
     # O cadastro de acesso nao vem da extracao, mas o modelo do Power BI le
     # ele da mesma pasta que as outras tabelas.
     gravar_parquet(
