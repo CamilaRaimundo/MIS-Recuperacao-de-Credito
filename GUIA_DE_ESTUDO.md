@@ -1,6 +1,6 @@
 # Guia de estudo do P1
 
-Este é o projeto que conversa com a sua experiência na Paschoalotto: carteira,
+Este é o projeto que conversa com a sua experiência em cobrança: carteira,
 canal, campanha, retorno. Em entrevista de BI ele vale mais que os outros
 porque mostra as três coisas que separam júnior de pleno: modelagem,
 DAX com intenção e segurança.
