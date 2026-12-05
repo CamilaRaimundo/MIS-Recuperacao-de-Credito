@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>P1. MIS de recuperação de crédito | Camila Pereira Raimundo</title>
+<meta name="description" content="MIS de recuperação de crédito: Quanto a carteira recupera, por qual canal, e onde o funil perde gente?">
+<link rel="preload" href="fontes/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<svg class="definicoes" aria-hidden="true" focusable="false" width="0" height="0"><defs><pattern id="mm-fino" width="4" height="4" patternUnits="userSpaceOnUse"><path class="grade-fina" d="M4 0H0V4"/></pattern><pattern id="mm" width="20" height="20" patternUnits="userSpaceOnUse"><rect class="papel" width="20" height="20"/><rect width="20" height="20" fill="url(#mm-fino)"/><path class="grade-grossa" d="M20 0H0V20"/></pattern></defs></svg>
+<a class="pular" href="#conteudo">Pular para o projeto</a>
+<header class="topo">
+  <div class="faixa">
+    <p class="subtitulo">Portfólio de BI e ciência de dados, trilha de BI</p>
+    <h1>P1. MIS de recuperação de crédito</h1>
+    <p class="apresentacao">Projeto de Camila Pereira Raimundo. O gráfico e os números abaixo são gerados do resultado que o próprio projeto gravou ao rodar, sem número digitado à mão.</p>
+    <p class="acoes"><a class="botao" href="https://github.com/CamilaRaimundo/p1-mis-recuperacao-credito">Ver o código no GitHub</a> <a class="link" href="https://camila-raimundo.vercel.app">Todos os projetos</a> <a class="link" href="https://www.linkedin.com/in/camila-pereira-raimundo">LinkedIn</a></p>
+  </div>
+</header>
+<main id="conteudo">
+  <section class="faixa" aria-label="Projeto">
+    
+<article class="projeto" id="p1" aria-labelledby="titulo-p1">
+  <div class="projeto-texto">
+    <p class="codigo">P1</p>
+    <h3 id="titulo-p1">MIS de recuperação de crédito</h3>
+    <p class="pergunta">Quanto a carteira recupera, por qual canal, e onde o funil perde gente?</p>
+    <p><span class="selo">Dados simulados</span> <span class="fonte">Gerador próprio com semente fixa</span></p>
+    <dl class="numeros"><div class="numero"><dt>18,0%</dt><dd>recuperado em 90 dias nas safras maduras</dd></div><div class="numero"><dt>14,2%</dt><dd>dos contatos com a pessoa certa viram acordo</dd></div><div class="numero"><dt>2.150</dt><dd>linhas barradas na qualidade, de 225.522</dd></div></dl>
+    <p class="achado">O funil perde mais entre acionar e falar com a pessoa certa.</p>
+    <ul class="ferramentas" aria-label="Ferramentas"><li>Power BI (PBIP)</li><li>DAX</li><li>RLS</li><li>SQL</li><li>Python</li><li>pandera</li></ul>
+    <p class="acoes"><a class="link" href="https://github.com/CamilaRaimundo/p1-mis-recuperacao-credito">Código do P1 no GitHub</a></p>
+  </div>
+  <figure class="projeto-grafico">
+    <svg class="grafico" viewBox="0 0 560 308" role="img" aria-label="Funil de cobrança do P1"><title>Funil de cobrança do P1</title><desc>Barras horizontais com a contagem de cada etapa do funil, de acionamentos a acordos.</desc><rect class="folha" x="0" y="0" width="560" height="308" fill="url(#mm)"/><text class="rotulo" x="16.0" y="30.0" text-anchor="start">Acionamentos</text><rect class="barra" x="16" y="38" width="408.0" height="16"/><text class="valor" x="432.0" y="52.0" text-anchor="start">190.841</text><text class="rotulo" x="16.0" y="82.0" text-anchor="start">Contatos</text><rect class="barra" x="16" y="90" width="97.0" height="16"/><text class="valor" x="121.0" y="104.0" text-anchor="start">45.389</text><text class="rotulo" x="16.0" y="134.0" text-anchor="start">Contato com a pessoa certa</text><rect class="barra" x="16" y="142" width="69.1" height="16"/><text class="valor" x="93.1" y="156.0" text-anchor="start">32.339</text><text class="rotulo" x="16.0" y="186.0" text-anchor="start">Promessas</text><rect class="barra" x="16" y="194" width="15.7" height="16"/><text class="valor" x="39.7" y="208.0" text-anchor="start">7.347</text><text class="rotulo" x="16.0" y="238.0" text-anchor="start">Acordos</text><rect class="barra destaque" x="16" y="246" width="9.8" height="16"/><text class="valor" x="33.8" y="260.0" text-anchor="start">4.589</text><text class="anotacao" x="16.0" y="298.0" text-anchor="start">4.589 acordos de 190.841 acionamentos</text></svg>
+    <details>
+      <summary>Ver os números do gráfico</summary>
+      <div class="tabela-rolagem"><table><tbody><tr><th scope="row">Acionamentos</th><td>190.841</td></tr><tr><th scope="row">Contatos</th><td>45.389</td></tr><tr><th scope="row">Contato com a pessoa certa</th><td>32.339</td></tr><tr><th scope="row">Promessas</th><td>7.347</td></tr><tr><th scope="row">Acordos</th><td>4.589</td></tr></tbody></table></div>
+    </details>
+  </figure>
+</article>
+  </section>
+</main>
+<footer class="faixa rodape">
+  <p>Dados reais: ONS, Dados Abertos (CC BY); State of Data Brazil, Data Hackers e Bain &amp; Company (CC BY-NC-SA 4.0). Fontes tipográficas Atkinson Hyperlegible Next e IBM Plex Mono, licença SIL OFL 1.1.</p>
+</footer>
+</body>
+</html>
