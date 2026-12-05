@@ -388,9 +388,18 @@ def processar_gold(
         pd.to_datetime(acionamentos_gold["data_hora"]).dt.normalize(),
     )
 
+    # Acionamento de canal automático (SMS, e-mail, digital) não tem operador.
+    # Nas camadas de baixo isso é texto vazio; na gold, que vai para o banco e
+    # para o Power BI, vira nulo. Texto vazio numa chave estrangeira é um
+    # operador que não existe, e o PostgreSQL recusa a carga inteira.
+    acionamentos_gold["id_operador"] = acionamentos_gold["id_operador"].replace("", None)
+    acordos_gold = acordos.copy()
+    if "id_operador" in acordos_gold.columns:
+        acordos_gold["id_operador"] = acordos_gold["id_operador"].replace("", None)
+
     gold: dict[str, pd.DataFrame] = {
         "fato_acionamento": acionamentos_gold,
-        "fato_acordo": acordos,
+        "fato_acordo": acordos_gold,
         "fato_pagamento": pagamentos,
         "dim_contrato": contratos,
         "dim_operador": operadores,
