@@ -658,7 +658,17 @@ def gerar(
         datetime(fim_mes.year + (fim_mes.month == 12), (fim_mes.month % 12) + 1, 1)
         - timedelta(days=1)
     ).date()
-    calendario = montar_calendario(inicio, fim)
+    # O acordo é fechado dias depois do contato, então o último acordo pode
+    # cair no mês seguinte ao período. A tabela de datas precisa cobrir toda
+    # data que aparece numa fato: senão a chave estrangeira do banco recusa a
+    # carga e o DAX perde o acordo na inteligência de tempo.
+    datas_das_fatos = [
+        pd.to_datetime(acionamentos["data_hora"]).max(),
+        pd.to_datetime(acordos["data_acordo"]).max(),
+        pd.to_datetime(pagamentos["data_pagamento"]).max(),
+    ]
+    ultima = max(d.date() for d in datas_das_fatos if pd.notna(d))
+    calendario = montar_calendario(inicio, max(fim, ultima))
 
     tabelas = {
         "fato_acionamento": acionamentos,

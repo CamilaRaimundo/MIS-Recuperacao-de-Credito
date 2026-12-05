@@ -30,7 +30,7 @@ resultados`.
 
 | Indicador | Valor |
 | --- | ---: |
-| Linhas na bronze | 225.519 |
+| Linhas na bronze | 225.522 |
 | Linhas rejeitadas na silver, com motivo | 2.150 |
 | Acionamentos | 190.841 |
 | Taxa de contato | 23,8% |
