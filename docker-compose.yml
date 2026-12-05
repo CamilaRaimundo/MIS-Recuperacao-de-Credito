@@ -1,0 +1,38 @@
+# Bancos reais para os testes de integracao do P1. Nao e mock: o teste
+# grava e le destes conteineres, e e isso que prova que o SQL escrito funciona
+# no banco que as vagas pedem, nao so no DuckDB que roda em memoria.
+#
+# Subir:  docker compose up -d
+# Parar:  docker compose down      (mantem o volume)
+#         docker compose down -v   (apaga os dados tambem)
+
+services:
+  postgres:
+    # 18 é a versão medida no P3 (docs/otimizacao.md). A imagem do 18 mudou
+    # a pasta de dados: o volume vai em /var/lib/postgresql, não em .../data.
+    image: postgres:18-alpine
+    container_name: bi_postgres
+    environment:
+      POSTGRES_USER: bi
+      POSTGRES_PASSWORD: bi_local_dev
+      POSTGRES_DB: bi_portfolio
+      # Ordenacao e acentuacao em portugues. Sem isto, ORDER BY em nome com
+      # acento sai na ordem errada e a consulta de ranking muda de resultado.
+      LANG: pt_BR.utf8
+    ports:
+      # Só na máquina local: a senha é de desenvolvimento e não pode ficar
+      # exposta na rede de casa ou do escritório.
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - postgres_dados:/var/lib/postgresql
+    healthcheck:
+      # pg_isready sozinho responde antes de o banco aceitar conexao de
+      # verdade. Com -d e -U ele so passa quando da para consultar.
+      test: ["CMD-SHELL", "pg_isready -U bi -d bi_portfolio"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  postgres_dados:
