@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/CamilaRaimundo/p1-mis-recuperacao-credito/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CamilaRaimundo/p1-mis-recuperacao-credito/actions/workflows/ci.yml)
 
-Parte do [portfólio de BI e ciência de dados](https://github.com/CamilaRaimundo/portfolio-dados) de Camila Pereira Raimundo. Página do projeto no site: [camila-raimundo.vercel.app/p1](https://camila-raimundo.vercel.app/p1).
+Parte do [portfólio de BI e ciência de dados](https://github.com/CamilaRaimundo/portfolio-dados) de Camila Pereira Raimundo. Site do projeto: [camila-raimundo-p1.vercel.app](https://camila-raimundo-p1.vercel.app).
 
 Painel gerencial de uma operação de cobrança, do dado bruto ao modelo
 semântico do Power BI: pipeline em camadas bronze, silver e gold, modelo
