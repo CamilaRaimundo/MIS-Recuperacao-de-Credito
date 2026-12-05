@@ -1,5 +1,9 @@
 # P1. MIS de Recuperação de Crédito
 
+[![CI](https://github.com/CamilaRaimundo/p1-mis-recuperacao-credito/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CamilaRaimundo/p1-mis-recuperacao-credito/actions/workflows/ci.yml)
+
+Parte do [portfólio de BI e ciência de dados](https://github.com/CamilaRaimundo/portfolio-dados) de Camila Pereira Raimundo. Página do projeto no site: [camila-raimundo.vercel.app/p1](https://camila-raimundo.vercel.app/p1).
+
 Painel gerencial de uma operação de cobrança, do dado bruto ao modelo
 semântico do Power BI: pipeline em camadas bronze, silver e gold, modelo
 estrela, 34 medidas DAX, grupo de cálculo para comparação de períodos e
@@ -103,8 +107,7 @@ silver pega cada uma e que **nenhuma linha boa é rejeitada**.
 ## Como rodar
 
 ```bash
-uv sync --all-packages --all-groups
-cd p1-mis-recuperacao-credito
+uv sync --all-groups
 
 uv run python -m mis_credito executar          # gera a base e roda as camadas
 uv run python -m mis_credito resultados        # grava resultados/resultados.json
@@ -117,8 +120,8 @@ Para abrir no Power BI Desktop, siga [docs/abrir_no_power_bi.md](docs/abrir_no_p
 ## Como testar
 
 ```bash
-uv run pytest p1-mis-recuperacao-credito -m "not integration and not live"
-docker compose up -d && uv run pytest p1-mis-recuperacao-credito -m integration
+uv run pytest -m "not integration and not live"
+docker compose up -d && uv run pytest -m integration
 ```
 
 ## Limites declarados
