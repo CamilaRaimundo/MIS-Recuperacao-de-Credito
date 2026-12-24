@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mis-recuperacao-de-credito.vercel.app/sitemap.xml

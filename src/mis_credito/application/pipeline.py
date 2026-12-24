@@ -48,7 +48,7 @@ from shared.registro import obter
 if TYPE_CHECKING:
     from mis_credito.infrastructure.gerador import BaseGerada
 
-_log = obter("p1.pipeline")
+_log = obter("mis_credito.pipeline")
 
 # Qual esquema valida cada tabela na silver.
 ESQUEMAS = {

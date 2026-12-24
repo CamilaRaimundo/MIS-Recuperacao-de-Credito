@@ -59,7 +59,7 @@ from shared.semente import Semente
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-_log = obter("p1.gerador")
+_log = obter("mis_credito.gerador")
 
 MARCA = "DADOS SIMULADOS"
 

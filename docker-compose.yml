@@ -1,4 +1,4 @@
-# Bancos reais para os testes de integracao do P1. Nao e mock: o teste
+# Bancos reais para os testes de integracao do MIS de Recuperação de Crédito. Nao e mock: o teste
 # grava e le destes conteineres, e e isso que prova que o SQL escrito funciona
 # no banco que as vagas pedem, nao so no DuckDB que roda em memoria.
 #
@@ -8,7 +8,7 @@
 
 services:
   postgres:
-    # 18 é a versão medida no P3 (docs/otimizacao.md). A imagem do 18 mudou
+    # 18 é a versão medida no SQL Analítico (docs/otimizacao.md). A imagem do 18 mudou
     # a pasta de dados: o volume vai em /var/lib/postgresql, não em .../data.
     image: postgres:18-alpine
     container_name: bi_postgres

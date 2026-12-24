@@ -1,7 +1,7 @@
-"""Linha de comando do P1.
+"""Linha de comando do MIS de Recuperação de Crédito.
 
-    p1 executar    gera a base simulada e roda bronze, silver e gold
-    p1 resultados  grava o resumo que o site do portfólio lê
+    mis-credito executar    gera a base simulada e roda bronze, silver e gold
+    mis-credito resultados  grava o resumo que o site do portfólio lê
 
 Este é o único módulo que imprime na tela. No resto, a saída vai para o log.
 """
@@ -25,7 +25,7 @@ from shared.resultados import gravar_resultados
 from shared.semente import Semente
 
 app = typer.Typer(
-    help="P1: MIS de recuperação de crédito. Dados simulados.",
+    help="MIS de recuperação de crédito. Dados simulados.",
     no_args_is_help=True,
     add_completion=False,
 )
@@ -56,7 +56,7 @@ def principal(
 
 
 @app.command("executar")
-@medir("p1", "executar")
+@medir("mis_credito", "executar")
 def comando_executar(
     contratos: Annotated[int, typer.Option(min=100, max=MAX_CONTRATOS)] = 8_000,
     meses: Annotated[int, typer.Option(min=1, max=MAX_MESES)] = 12,
@@ -105,7 +105,7 @@ def comando_resultados(
     maduras = janela[janela["madura"]]
 
     dados = {
-        "projeto": "p1-mis-recuperacao-credito",
+        "projeto": "MIS-Recuperacao-de-Credito",
         "dados": "simulados",
         "parametros": {"contratos": contratos, "meses": meses, "semente": semente},
         "linhas_bronze": sum(len(df) for df in resultado.bronze.values()),

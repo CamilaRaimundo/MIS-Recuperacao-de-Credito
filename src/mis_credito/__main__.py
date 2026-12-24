@@ -2,4 +2,4 @@
 
 from mis_credito.cli import app
 
-app(prog_name="p1")
+app(prog_name="mis-credito")

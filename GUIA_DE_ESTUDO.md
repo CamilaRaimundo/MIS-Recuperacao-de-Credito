@@ -1,4 +1,4 @@
-# Guia de estudo do P1
+# Guia de estudo do MIS de Recuperação de Crédito
 
 Este é o projeto que conversa com a sua experiência em cobrança: carteira,
 canal, campanha, retorno. Em entrevista de BI ele vale mais que os outros
@@ -33,7 +33,7 @@ consulta, deixando o DAX mais lento e mais difícil de ler.
 
 Antes de qualquer tabela, a pergunta é "uma linha representa o quê?". Em
 `fato_acionamento`, uma tentativa de contato. Em `fato_acordo`, um acordo.
-Misturar granularidades é a origem do fan-out (veja a consulta 18 do P3).
+Misturar granularidades é a origem do fan-out (veja a consulta 18 do SQL Analítico).
 
 ### Contexto de filtro e CALCULATE
 
