@@ -1,4 +1,4 @@
-# P1: MIS de Recuperacao de Credito.
+# MIS de Recuperacao de Credito.
 #
 # O projeto principal do portfolio. Simula a operacao de uma empresa de
 # cobranca, com base sintetica ancorada na inadimplencia real publicada pelo
@@ -10,7 +10,7 @@
 [project]
 name = "mis-credito"
 version = "1.0.0"
-description = "P1: painel de MIS para operacao de cobranca, com dados simulados"
+description = "Painel de MIS para operacao de cobranca, com dados simulados"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "shared",
@@ -39,7 +39,7 @@ packages = ["src/mis_credito"]
 shared = { git = "https://github.com/CamilaRaimundo/Biblioteca-Comum", tag = "v1.0.0" }
 
 [project.scripts]
-p1 = "mis_credito.cli:app"
+mis-credito = "mis_credito.cli:app"
 
 [tool.coverage.run]
 omit = ["*/tests/*", "*/__main__.py", "*/conftest.py"]

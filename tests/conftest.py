@@ -1,4 +1,4 @@
-"""Fixtures do P1.
+"""Fixtures do MIS de Recuperação de Crédito.
 
 A base completa tem 430 mil acionamentos e leva dez segundos para gerar. Uma
 vez por sessão resolve, e a base pequena existe para os testes que precisam

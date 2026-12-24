@@ -100,7 +100,7 @@ def test_executar_grava_metricas_da_execucao(tmp_path, monkeypatch):
         app, ["executar", "--contratos", "300", "--meses", "2", "--pasta", str(tmp_path / "dados")]
     )
     assert saida.exit_code == 0, saida.output
-    texto = (metricas / "p1_executar.prom").read_text(encoding="utf-8")
+    texto = (metricas / "mis_credito_executar.prom").read_text(encoding="utf-8")
     assert 'tipo="lidas"' in texto
     assert "pipeline_linhas_rejeitadas" in texto
-    assert (metricas / "p1_executar_sucesso.prom").exists()
+    assert (metricas / "mis_credito_executar_sucesso.prom").exists()

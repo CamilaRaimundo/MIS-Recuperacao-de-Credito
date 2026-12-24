@@ -100,7 +100,7 @@
     "meses": 12,
     "semente": 20261016
   },
-  "projeto": "p1-mis-recuperacao-credito",
+  "projeto": "MIS-Recuperacao-de-Credito",
   "recuperacao_90_dias_safras_maduras": 0.1801968145626344,
   "safras_maduras": 9,
   "taxa_de_contato": 0.23783673319674492
