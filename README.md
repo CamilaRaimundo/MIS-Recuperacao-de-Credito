@@ -14,6 +14,8 @@ segurança em nível de linha dinâmica.
 > (séries 21084, 21114, 21127 e 21129 do SGS) para os números ficarem na
 > ordem de grandeza do setor.
 
+![O funil perde mais entre acionar e falar com a pessoa certa.](docs/resultado.png)
+
 ## O problema de negócio
 
 Uma operação de cobrança mede atividade (quantas ligações, quantas

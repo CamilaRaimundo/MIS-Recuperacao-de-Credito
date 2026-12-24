@@ -1,4 +1,4 @@
-# LGPD no P1
+# LGPD no MIS de Recuperação de Crédito
 
 Os dados deste projeto são simulados, mas o desenho segue o que seria exigido
 de um MIS de cobrança real, que trata dado pessoal de devedor (Lei 13.709/2018).
